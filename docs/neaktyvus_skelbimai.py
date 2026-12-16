@@ -3,8 +3,8 @@
     venv/bin/python manage.py shell < docs/neaktyvus_skelbimai.py
 """
 from apps.listings.aktyvavimo_taisykles import (
-    SAVININKO_ETALONAS, KANDIDATU_BUSENOS, kandidatai, nepilnas,
-    pavadinimas, priezastis_nelieti, savininkas,
+    ISIMTYS_PAGAL_ID, SAVININKO_ETALONAS, KANDIDATU_BUSENOS, kandidatai,
+    nepilnas, pavadinimas, priezastis_nelieti, savininkas,
 )
 from apps.listings.models import Listing, Truck, WheelListing
 
@@ -53,6 +53,16 @@ print('ISPEJIMAS — praeina pagal tavo NEIMK sarasa, bet pacios svetaines')
 print('uzpildymo salygos NEATITINKA (truksta salies/miesto). Nebloka, tik rodau:')
 for e in ispejimai or ['  (nera)']:
     print(f'  {e}')
+
+print()
+print('NEIMK saraso ID — ar jie dar egzistuoja ir kokios busenos:')
+for pk in sorted(ISIMTYS_PAGAL_ID):
+    rasta = []
+    for vardas, Modelis in MODELIAI:
+        o = Modelis.objects.filter(pk=pk).first()
+        if o:
+            rasta.append(f'{vardas}: {o.status}, „{pavadinimas(o)[:30]}"')
+    print(f'  {pk}: {" | ".join(rasta) if rasta else "NEBERA (istrintas)"}')
 
 print()
 print('NIEKO NEPAKEISTA. Vykdymas: docs/aktyvuoti_dabar.py')

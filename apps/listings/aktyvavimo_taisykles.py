@@ -27,9 +27,20 @@ DRAUDZIAMI_ZODZIAI = ('untitled', 'testas')
 
 
 def savininkas():
-    """Grazina naudotoja, kuriam priklauso Listing id=SAVININKO_ETALONAS."""
+    """Grazina naudotoja, kuriam priklauso Listing id=SAVININKO_ETALONAS.
+
+    Jei to skelbimo nebera (pvz. istryne `valyti_juodrascius`), geriau
+    sustoti su aiskia zinute, nei tyliai aktyvuoti ne to zmogaus skelbimus.
+    """
     from apps.listings.models import Listing
-    return Listing.objects.select_related('seller').get(pk=SAVININKO_ETALONAS).seller
+    try:
+        return Listing.objects.select_related('seller').get(pk=SAVININKO_ETALONAS).seller
+    except Listing.DoesNotExist:
+        raise SystemExit(
+            f'STOP: Listing id={SAVININKO_ETALONAS} neegzistuoja, todel '
+            f'savininko nustatyti negalima. Nurodyk kita etalonini ID '
+            f'(SAVININKO_ETALONAS faile apps/listings/aktyvavimo_taisykles.py) '
+            f'arba pasakyk el. pasta tiesiogiai.')
 
 
 def pavadinimas(obj):
